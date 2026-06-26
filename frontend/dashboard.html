@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园网设备告警中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cyan:#00FFFF;
+  --red:#FF0000;
+  --green:#00d474;
+  --orange:#ff8c00;
+  --text:#CCCCCC;
+  --text2:#8898b0;
+  --text3:#687890;
+  --border:rgba(0,255,255,0.10);
+  --border-active:rgba(0,255,255,0.30);
+  --card:rgba(6,6,14,0.72);
+  --bg:#000000;
+  --font-cn:'Microsoft YaHei','STHeiti','SimHei','PingFang SC',sans-serif;
+  --font-en:'Montserrat','Helvetica Neue','Arial',sans-serif;
+  --font-code:Consolas,'Courier New','Source Code Pro',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-cn);overflow:hidden}
+
+/* 背景层 */
+.bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#08081a;
+}
+/* 纯CSS科技背景 — 3D网格 + 发光节点 + 连接线 */
+.bg-tech{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg-tech .tgr{
+  position:absolute;inset:-100%;
+  background-image:
+    linear-gradient(rgba(0,255,255,0.020) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,255,0.020) 1px,transparent 1px);
+  background-size:100px 100px;
+  transform:perspective(500px) rotateX(55deg);
+  transform-origin:center top;
+  animation:tGrid 40s linear infinite;
+}
+@keyframes tGrid{
+  0%{transform:perspective(500px) rotateX(55deg) translateY(0)}
+  100%{transform:perspective(500px) rotateX(55deg) translateY(100px)}
+}
+.bg-tech .tgr2{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,255,0.010) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,255,0.010) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.bg-tech .tnd{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,255,255,0.10) 0%,transparent 70%);
+  width:var(--tw,200px);height:var(--tw,200px);
+  top:var(--tt,20%);left:var(--tl,20%);
+  animation:tPulse var(--td,5s) ease-in-out infinite;
+  animation-delay:var(--tdl,0s);
+}
+.bg-tech .tnd::after{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:3px;height:3px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 30px var(--cyan);
+  opacity:0.35;
+}
+@keyframes tPulse{
+  0%,100%{opacity:0.25;transform:scale(1)}
+  50%{opacity:0.7;transform:scale(1.25)}
+}
+.bg-tech .tln{
+  position:absolute;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,255,255,0.06),transparent);
+  width:var(--lw,200px);top:var(--lt,50%);left:var(--ll,30%);
+  transform:rotate(var(--lr,0deg));
+  animation:tLine 5s ease-in-out infinite;
+  animation-delay:var(--ldl,0s);
+}
+@keyframes tLine{
+  0%,100%{opacity:0.05}
+  50%{opacity:0.45}
+}
+.bg-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,8,26,0.90) 0%,rgba(8,8,26,0.20) 30%,rgba(8,8,26,0.20) 70%,rgba(8,8,26,0.95) 100%);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(0,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.025) 1px,transparent 1px);
+  background-size:64px 64px;
+}
+.bg-radial{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 700px 500px at 20% 20%,rgba(0,255,255,0.04) 0%,transparent 70%),radial-gradient(ellipse 600px 600px at 70% 80%,rgba(0,120,255,0.03) 0%,transparent 70%);
+}
+/* 明日方舟风格 — 青色流动光带 */
+.bg-light-bands{
+  position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+}
+.bg-light-bands .bnd{
+  position:absolute;left:-20%;width:140%;height:40px;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,200,255,0.015) 15%,rgba(0,220,255,0.05) 30%,rgba(0,255,255,0.08) 45%,rgba(0,255,255,0.10) 50%,rgba(0,220,255,0.05) 55%,rgba(0,200,255,0.015) 70%,transparent 100%);
+  animation:lwave var(--dur,8s) ease-in-out infinite;
+  animation-delay:var(--del,0s);
+}
+.bg-light-bands .bnd::after{
+  content:'';position:absolute;top:50%;left:5%;right:5%;height:1px;
+  background:linear-gradient(90deg,transparent 15%,rgba(0,255,255,0.30) 50%,transparent 85%);
+  transform:translateY(-50%);filter:blur(1.5px);
+}
+@keyframes lwave{
+  0%{transform:translateX(-50%) translateY(0);opacity:0}
+  15%{opacity:0.6}
+  80%{opacity:0.6}
+  100%{transform:translateX(50%) translateY(0);opacity:0}
+}
+.scanlines{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,255,0.008) 2px,rgba(0,255,255,0.008) 4px);
+}
+#pc{position:fixed;inset:0;z-index:1;pointer-events:none;width:100vw;height:100vh}
+#pcf{position:fixed;inset:0;z-index:1;pointer-events:none;width:100vw;height:100vh;opacity:0.75}
+
+/* 导航 */
+
+/* 纵向滚动 */
+.scroll-wrap{
+  position:relative;z-index:3;height:100vh;overflow:hidden;
+}
+.section{
+  position:absolute;inset:0;height:100vh;
+  display:flex;flex-direction:column;
+  padding:60px 56px 20px;box-sizing:border-box;
+  pointer-events:none;
+  transition:transform 0.6s cubic-bezier(.4,0,.2,1);
+}
+.section.active{pointer-events:auto}
+.section.out-left{transform:translateX(-100%)}
+.section.out-right{transform:translateX(100%)}
+.section.in-right{transform:translateX(100%)}
+.section.in-left{transform:translateX(-100%)}
+.section.in-view{transform:translateX(0)}
+.section.rest{visibility:hidden;pointer-events:none}
+.section.nt{transition:none!important}
+.section-inner{
+  width:100%;max-width:1400px;margin:0 auto;
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+}
+
+/* 分区标题 */
+.sec-hdr{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;pointer-events:none;
+  transition:opacity 0.5s ease;
+}
+.sec-hdr .sh-num{font-family:var(--font-en);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--text2);transition:color 0.5s}
+
+.sec-hdr .sh-line::after{content:'';position:absolute;right:0;top:-1px;width:40px;height:3px;background:linear-gradient(90deg,transparent,var(--cyan));opacity:0;transition:opacity 0.5s}
+.sec-hdr.active .sh-line::after{opacity:1}
+.sec-hdr .sh-title{font-family:var(--font-en);font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--text2);transition:color 0.5s}
+.sec-hdr.active .sh-num,.sec-hdr.active .sh-title{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.sec-hdr.active .sh-line{background:linear-gradient(90deg,var(--cyan),transparent);box-shadow:0 0 4px var(--cyan)}
+.sec-bg-num{
+  position:absolute;top:16px;right:48px;
+  font-family:var(--font-en);font-size:130px;font-weight:900;
+  color:rgba(0,255,255,0.06);line-height:1;user-select:none;pointer-events:none;letter-spacing:-4px;
+  text-shadow:0 0 30px rgba(0,255,255,0.06);
+}
+/* 页面专属彩色背景光晕 */
+.sec-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sec-glow::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(100px);opacity:0.15;animation:sgPulse 6s ease-in-out infinite alternate}
+.sec-glow.sg-ap::before{top:-15%;right:-10%;background:#00b4d8}
+.sec-glow.sg-ap::after{content:'';position:absolute;bottom:-20%;left:-5%;width:400px;height:400px;border-radius:50%;background:#00d474;filter:blur(100px);opacity:0.08;animation:sgPulse 8s ease-in-out infinite alternate-reverse}
+.sec-glow.sg-topo::before{top:-10%;left:30%;background:#7c4dff}
+.sec-glow.sg-topo::after{content:'';position:absolute;bottom:-15%;right:10%;width:450px;height:450px;border-radius:50%;background:#00d4ff;filter:blur(100px);opacity:0.1;animation:sgPulse 7s ease-in-out infinite alternate-reverse}
+.sec-glow.sg-ai::before{top:-10%;left:-5%;background:#ff8c00}
+.sec-glow.sg-ai::after{content:'';position:absolute;bottom:-15%;left:40%;width:400px;height:400px;border-radius:50%;background:#00FFFF;filter:blur(100px);opacity:0.08;animation:sgPulse 9s ease-in-out infinite alternate-reverse}
+@keyframes sgPulse{0%{opacity:0.08;transform:scale(1)}100%{opacity:0.22;transform:scale(1.3)}}
+/* 页面四角装饰 */
+.sec-corner{position:absolute;z-index:0;pointer-events:none;width:60px;height:60px}
+.sec-corner.sc-tl{top:10px;left:10px;border-top:1px solid rgba(0,255,255,0.08);border-left:1px solid rgba(0,255,255,0.08)}
+.sec-corner.sc-tr{top:10px;right:10px;border-top:1px solid rgba(0,255,255,0.08);border-right:1px solid rgba(0,255,255,0.08)}
+.sec-hdr .sh-line::after{content:'';position:absolute;right:0;top:-1px;width:40px;height:3px;background:linear-gradient(90deg,transparent,rgba(0,255,255,0.5));opacity:0;transition:opacity 0.5s}
+.sec-hdr.active .sh-line::after{opacity:1}
+.sec-corner.sc-br{bottom:10px;right:10px;border-bottom:1px solid rgba(0,255,255,0.08);border-right:1px solid rgba(0,255,255,0.08)}
+/* SZU 粒子画布 */
+.szu-hud{min-height:0}
+.szu-hud .ht{flex-shrink:0}
+#szuCanvas{flex:1;width:100%;display:block;cursor:crosshair;min-height:0}
+.szu-left{flex:0 0 50%;display:flex;flex-direction:column;padding:16px 20px;border-right:1px solid var(--border);min-height:0}
+.szu-left .ht{padding:0;margin-bottom:8px}
+.szu-right{flex:1;display:flex;align-items:center;justify-content:center;padding:30px 40px;overflow-y:auto}
+.szu-intro{max-width:500px}
+.szu-intro-title{font-family:var(--font-cn);font-size:32px;font-weight:700;color:#fff;letter-spacing:6px;margin-bottom:2px}
+.szu-intro-en{font-family:var(--font-en);font-size:11px;font-weight:500;letter-spacing:3px;color:var(--text2);margin-bottom:12px}
+.szu-intro-motto{font-family:var(--font-cn);font-size:13px;color:var(--cyan);letter-spacing:4px;margin-bottom:20px;text-shadow:0 0 8px rgba(0,255,255,0.3)}
+.szu-intro-body{font-family:var(--font-cn);font-size:12px;line-height:1.9;color:var(--text2);text-align:justify;letter-spacing:0.5px}
+.szu-intro-tag{margin-top:20px;font-family:var(--font-en);font-size:9px;letter-spacing:2px;color:var(--text3);border-top:1px solid var(--border);padding-top:14px}
+
+
+/* Slide 0: 总览 */
+.hdr-term{font-family:var(--font-code);font-size:13px;color:var(--text3);letter-spacing:2px;margin-bottom:12px}
+.hero-title{font-family:var(--font-en);font-size:56px;font-weight:900;letter-spacing:8px;text-transform:uppercase;line-height:1.2;margin-bottom:6px;color:#FFFFFF;text-shadow:0 0 20px rgba(0,255,255,0.08)}
+.hero-title .c{color:var(--cyan);text-shadow:0 0 20px var(--cyan)}
+.hero-sub{font-family:var(--font-cn);font-size:16px;color:#FFFFFF;letter-spacing:6px;font-weight:300;margin-bottom:24px;text-shadow:0 0 8px rgba(0,255,255,0.05)}
+.hero-status{display:flex;align-items:center;gap:14px;font-family:var(--font-code);font-size:11px;color:var(--text2)}
+.hero-status .pl{width:5px;height:5px;background:var(--green);box-shadow:0 0 12px rgba(0,212,116,0.5);animation:pl2 2s ease-in-out infinite}
+@keyframes pl2{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero-status .ps-st{color:var(--text2);letter-spacing:1px}
+.hero-status .ps-tm{color:var(--text3)}
+.glt{position:relative;display:inline-block}
+.glt::before,.glt::after{content:attr(data-t);position:absolute;top:0;left:0;pointer-events:none;width:100%;height:100%}
+.glt::before{color:var(--red);z-index:-1;animation:gs2 4s infinite linear alternate-reverse;clip-path:inset(0 0 60% 0)}
+.glt::after{color:var(--cyan);z-index:-1;animation:gs2 3s .5s infinite linear alternate-reverse;clip-path:inset(60% 0 0 0)}
+@keyframes gs2{0%{transform:translate(0)}20%{transform:translate(-1.5px,.5px)}40%{transform:translate(1.5px,-.5px)}60%{transform:translate(-.5px,-.5px)}80%{transform:translate(.5px,1px)}100%{transform:translate(0)}}
+
+/* 统计面板 */
+.stats-board{border:1px solid var(--border);background:rgba(0,0,0,0.35);position:relative;margin-top:8px}
+.stats-board::before{content:'';position:absolute;top:-1px;left:80px;right:80px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0.15}
+.stats-g{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border)}
+.stats-cell{background:rgba(0,0,0,0.35);padding:16px 18px;position:relative;transition:background 0.3s;cursor:default}
+.stats-cell:hover{background:rgba(0,255,255,0.03)}
+.stats-cell .sl{font-family:var(--font-en);font-size:9px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.stats-cell .sv{font-family:var(--font-en);font-size:30px;font-weight:700;letter-spacing:-1px;color:#FFFFFF;text-shadow:0 0 10px rgba(0,255,255,0.3),0 0 24px rgba(0,255,255,0.12)}
+.stats-cell .su{font-size:14px;font-weight:400;color:var(--text2);margin-left:4px;text-shadow:0 0 8px rgba(0,255,255,0.12)}
+.stats-cell.cy .sv{color:var(--cyan);text-shadow:0 0 16px var(--cyan),0 0 30px rgba(0,255,255,0.3)}
+.stats-cell.gr .sv{color:var(--green);text-shadow:0 0 12px rgba(0,212,116,0.5),0 0 24px rgba(0,212,116,0.2)}
+.stats-cell.rd .sv{color:var(--red);text-shadow:0 0 12px rgba(255,0,0,0.5),0 0 24px rgba(255,0,0,0.2)}
+.stats-cell.or .sv{color:var(--orange);text-shadow:0 0 12px rgba(255,140,0,0.5),0 0 24px rgba(255,140,0,0.2)}
+.stats-cell .sd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;opacity:0.06;color:#00FFFF}
+
+/* HUD 卡片 */
+.hud{background:var(--card);border:1px solid var(--border);position:relative;transition:border-color 0.3s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column}
+.hud:hover{border-color:var(--border-active)}
+.hud::before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,255,0.18),transparent);opacity:0;transition:opacity 0.3s}
+.hud:hover::before{opacity:1}
+.hud .ht{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);font-family:var(--font-en);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);background:rgba(0,20,40,0.25)}
+.hud .ht .htm{color:var(--cyan);text-shadow:0 0 8px var(--cyan);margin-right:8px}
+.hud .ht .htb{font-family:var(--font-code);font-size:10px;font-weight:500;color:var(--text3);border:1px solid var(--border);padding:1px 8px;background:rgba(0,0,0,0.15)}
+.hud .hb{padding:6px 14px;flex:1;overflow-y:auto}
+.hud .hb::-webkit-scrollbar{width:2px;background:transparent}
+.hud .hb::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* Slide 1: AP 监控 */
+.s2g{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+@media(max-width:900px){.s2g{grid-template-columns:1fr}}
+.ap-l{display:flex;flex-direction:column;gap:3px}
+.ap-i{display:flex;flex-direction:column;padding:4px 10px;background:rgba(0,0,0,0.12);border:1px solid transparent;cursor:pointer;transition:all 0.15s}
+.ap-i .ap-row{display:flex;align-items:center;gap:6px}
+.ap-i:hover{border-color:rgba(0,255,255,0.08);background:rgba(0,255,255,0.02)}
+.ap-i .ad{width:4px;height:4px;flex-shrink:0}
+.ap-i.on .ad{background:var(--green);box-shadow:0 0 6px rgba(0,212,116,0.4)}
+.ap-i.off .ad{background:var(--red);box-shadow:0 0 6px rgba(255,0,0,0.4)}
+.ap-i .in{font-size:12px;font-weight:600;letter-spacing:.3px;min-width:88px;color:#FFFFFF}
+.ap-i .im{font-family:var(--font-code);font-size:10px;color:var(--text3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-i .is{display:flex;gap:8px;flex-shrink:0}
+.ap-i .is .isb{text-align:center;min-width:36px}
+.ap-i .is .isb .isl{font-family:var(--font-cn);font-size:10px;color:var(--text3);letter-spacing:1px}
+.ap-i .is .isb .isv{font-family:var(--font-en);font-size:13px;font-weight:700;color:var(--text2)}
+.ap-bars{display:flex;gap:12px;padding:2px 0 2px 10px}
+.ap-bl{display:flex;align-items:center;gap:4px;flex:1}
+.ap-bt{font-family:var(--font-cn);font-size:9px;color:var(--text3);width:24px;flex-shrink:0}
+.ap-bw{flex:1;height:3px;background:rgba(0,0,0,0.3);overflow:hidden}
+.ap-bf{height:100%;transition:width .8s ease}
+.ap-bf.g{background:var(--green)}.ap-bf.o{background:var(--orange)}.ap-bf.r{background:var(--red)}
+.al-l{display:flex;flex-direction:column;gap:2px}
+.al-i{display:flex;align-items:flex-start;padding:6px 12px;gap:8px;font-size:12px;border-left:2px solid transparent;background:rgba(0,0,0,0.08);transition:all 0.15s}
+.al-i:hover{background:rgba(0,0,0,0.18)}
+.al-i.c{border-left-color:var(--red);background:linear-gradient(90deg,rgba(255,0,0,0.04),transparent)}
+.al-i.w{border-left-color:var(--orange);background:linear-gradient(90deg,rgba(255,140,0,0.03),transparent)}
+.al-i .st{font-family:var(--font-en);font-size:8px;font-weight:700;letter-spacing:1px;padding:2px 7px;flex-shrink:0;margin-top:1px}
+.al-i.c .st{background:rgba(255,0,0,0.10);color:var(--red);border:1px solid rgba(255,0,0,0.20);text-shadow:0 0 6px rgba(255,0,0,0.3)}
+.al-i.w .st{background:rgba(255,140,0,0.08);color:var(--orange);border:1px solid rgba(255,140,0,0.15)}
+.al-i .am{flex:1}
+.al-i .am .an{font-weight:600;display:block;font-size:12px;color:#FFFFFF}
+.al-i .am .ad{font-family:var(--font-code);font-size:10px;color:var(--text3);margin-top:1px;display:block}
+.al-i .at{font-family:var(--font-code);font-size:9px;color:var(--text3);flex-shrink:0;margin-top:2px}
+.nd{text-align:center;padding:12px;color:var(--text3);font-family:var(--font-code);font-size:10px;letter-spacing:1px}
+
+/* Slide 2: 拓扑 */
+.top-w{flex:1;width:100%;min-height:350px;border:1px solid var(--border);overflow:hidden;position:relative}
+.top-w svg{width:100%;height:100%}
+.top-w .lnk{stroke:rgba(0,255,255,0.08);stroke-width:1.5;fill:none}
+.top-w .lnk.dg{stroke:var(--orange);stroke-dasharray:5,3;stroke-width:2;opacity:.7}
+.top-w .lnk.dn{stroke:var(--red);stroke-dasharray:3,3;stroke-width:2;opacity:.7}
+.top-w .ng{cursor:pointer}
+.top-w .ng:hover .nb{filter:brightness(1.5)}
+.top-w .nb{transition:filter .2s}
+.top-w .ni{font-size:16px;text-anchor:middle;dominant-baseline:central}
+.top-w .nn{font-family:var(--font-en);font-size:10px;text-anchor:middle;fill:#FFFFFF;font-weight:500}
+.top-w .nm{font-family:var(--font-code);font-size:8px;text-anchor:middle;fill:var(--text3)}
+.top-w .ll{font-family:var(--font-code);font-size:8px;text-anchor:middle;fill:var(--text3)}
+.top-lg{display:flex;gap:16px;justify-content:center;padding:10px 0 6px;font-family:var(--font-en);font-size:10px;color:var(--text2);letter-spacing:.3px;text-transform:uppercase}
+.top-lg .ld{display:inline-block;width:5px;height:5px;margin-right:4px;vertical-align:middle;box-shadow:0 0 6px currentColor}
+.top-lg .ld.gr{background:var(--green);color:var(--green)}.top-lg .ld.rd{background:var(--red);color:var(--red)}.top-lg .ld.or{background:var(--orange);color:var(--orange)}.top-lg .ld.cy{background:var(--cyan);color:var(--cyan)}.top-lg .ld.pu{background:#7c4dff;color:#7c4dff}
+.tgl{animation:tp3 3s ease-in-out infinite}
+@keyframes tp3{0%,100%{opacity:.25}50%{opacity:.65}}
+
+/* Slide 3: AI 分析 */
+.ai-c{display:flex;flex-direction:column;flex:1}
+.ai-ctrl{display:flex;gap:6px;margin-bottom:8px}
+.ai-ctrl select,.ai-ctrl button{height:32px;border:1px solid var(--border);background:rgba(0,0,0,.15);color:var(--text);font-family:var(--font-cn);font-size:11px;transition:all .15s}
+.ai-ctrl select{flex:1;padding:0 10px;cursor:pointer;color:var(--text2)}
+.ai-ctrl select:focus{outline:none;border-color:var(--cyan)}
+.ai-ctrl button{background:transparent;border-color:var(--cyan);color:var(--cyan);font-family:var(--font-en);font-weight:700;letter-spacing:2px;cursor:pointer;padding:0 20px;font-size:9px;text-transform:uppercase;transition:all .2s;text-shadow:0 0 8px rgba(0,255,255,0.3)}
+.ai-ctrl button:hover{background:var(--cyan);color:#000;box-shadow:0 0 20px rgba(0,255,255,0.3);text-shadow:none}
+.ai-ctrl button:disabled{opacity:.2;cursor:not-allowed;box-shadow:none;background:transparent}
+.ai-r{flex:1;background:rgba(0,0,0,.1);border:1px solid var(--border);padding:16px;font-size:13px;line-height:1.8;overflow-y:auto;min-height:80px}
+.ai-r .ph{text-align:center;padding:28px 0;color:var(--text3);font-family:var(--font-code);font-size:10px;letter-spacing:1px}
+.ai-r .rs{margin-bottom:10px}
+.ai-r .rt{font-family:var(--font-en);color:var(--cyan);font-weight:600;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;border-bottom:1px solid rgba(0,255,255,.06);padding-bottom:2px;text-shadow:0 0 8px rgba(0,255,255,0.2)}
+.ai-r .rtg{display:inline-block;background:rgba(0,255,255,.06);border:1px solid rgba(0,255,255,.10);padding:1px 7px;font-family:var(--font-code);font-size:8px;margin:1px 2px;color:var(--cyan);text-shadow:0 0 6px rgba(0,255,255,0.2)}
+.ai-r .ld{text-align:center;padding:20px;color:var(--cyan);font-family:var(--font-code);font-size:11px;letter-spacing:2px}
+.ai-r .ld::after{content:'';animation:dt3 1.5s steps(4,end) infinite}
+@keyframes dt3{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+.ftr{text-align:center;padding:8px 0;font-size:9px;color:var(--text3);font-family:var(--font-code);letter-spacing:1px;border-top:1px solid var(--border);margin-top:auto}
+
+/* 明日方舟风格 — 封面页专用 */
+.ak-s0{padding:0!important;display:block!important;overflow:hidden}
+.ak-s0 .sec-hdr,.ak-s0 .sec-bg-num,.ak-s0 .section-inner{display:none!important}
+.ak-cutout-wrap{position:absolute;left:0;bottom:0;width:55vw;height:65vh;z-index:2;pointer-events:none;overflow:hidden}
+.ak-cutout-svg{width:100%;height:100%;display:block}
+.ak-top{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;padding:0 44px;z-index:9999;background:linear-gradient(180deg,rgba(8,8,26,0.96) 0%,rgba(8,8,26,0.88) 70%,rgba(8,8,26,0) 100%);border-bottom:1px solid rgba(0,255,255,0.06)}
+.ak-logo{font-size:17px;font-weight:700;color:#FFF;letter-spacing:4px;font-family:var(--font-cn)}
+.ak-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:44px}
+.ak-nav-it{display:flex;flex-direction:column;align-items:center;cursor:pointer;gap:3px;transition:opacity 0.3s}
+.ak-nav-it.active .ak-nav-en{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.ak-nav-it.active .ak-nav-cn{color:var(--cyan);text-shadow:0 0 8px rgba(0,255,255,0.3)}
+.ak-nav-en{font-family:var(--font-en);font-size:11px;font-weight:700;color:#FFF;letter-spacing:2.5px;transition:color 0.3s}
+.ak-nav-cn{font-size:10px;color:var(--text2);letter-spacing:1.5px;transition:color 0.3s}
+.ak-hero{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;padding:0 44px 90px}
+.ak-hl{display:flex;align-items:flex-end;gap:28px;min-width:0}
+.ak-tt{font-family:var(--font-cn);font-size:52px;font-weight:700;color:#FFF;letter-spacing:6px;line-height:1.2;text-shadow:0 0 30px rgba(0,255,255,0.06)}
+.ak-ts{display:flex;align-items:flex-end;gap:12px;padding-bottom:14px}
+.ak-tl{width:2px;height:48px;background:rgba(0,255,255,0.12);flex-shrink:0}
+.ak-tc{display:flex;flex-direction:column;gap:4px}
+.ak-t1{font-family:var(--font-en);font-size:12px;color:#FFF;letter-spacing:2px;white-space:nowrap}
+.ak-t2{font-size:10px;color:var(--text2);letter-spacing:1.5px;white-space:nowrap}
+.ak-hr{margin-left:auto;align-self:flex-end;padding-bottom:4px;flex-shrink:0}
+.ak-side{position:absolute;right:44px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:20px;pointer-events:none}
+.ak-clock{font-family:var(--font-code);color:#FFF;text-align:right}
+.ak-clock .ak-c-t{font-size:42px;font-weight:700;letter-spacing:3px;text-shadow:0 0 20px rgba(0,255,255,0.15),0 0 40px rgba(0,255,255,0.06)}
+.ak-clock .ak-c-d{font-size:11px;color:var(--text2);letter-spacing:4px;margin-top:2px;text-transform:uppercase}
+.ak-deco-line{width:80px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,255,0.30));margin:4px 0}
+.ak-status-tag{display:flex;align-items:center;gap:8px;font-family:var(--font-en);font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+.ak-status-tag .ak-st-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pl2 2s ease-in-out infinite}
+.ak-deco-ring{width:80px;height:80px;border:1px solid rgba(0,255,255,0.12);border-radius:50%;position:relative}
+.ak-deco-ring::before{content:'';position:absolute;top:8px;left:8px;right:8px;bottom:8px;border:1px solid rgba(0,255,255,0.06);border-radius:50%}
+.ak-deco-ring::after{content:'';position:absolute;top:16px;left:16px;right:16px;bottom:16px;border:2px solid transparent;border-top:2px solid rgba(0,255,255,0.25);border-radius:50%;animation:akSpin 3s linear infinite}
+@keyframes akSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.ak-sb{display:flex;flex-direction:column;gap:1px}
+.ak-si{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 14px;cursor:pointer;min-width:240px;border:1px solid transparent;transition:all .15s}
+.ak-si:hover{border-color:var(--border-active);background:rgba(0,255,255,0.02)}
+.ak-sl{font-family:var(--font-cn);font-size:12px;font-weight:700;color:var(--text3);letter-spacing:3px;text-align:right;flex:1}
+.ak-sv{font-family:var(--font-en);font-size:24px;font-weight:700;color:#FFF;min-width:60px;text-align:right}
+.ak-bt{position:absolute;bottom:18px;left:0;right:0;z-index:5;display:flex;align-items:center;padding:0 44px}
+.ak-sr{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--font-en);font-size:12px;color:var(--text2);letter-spacing:3px;display:flex;align-items:center;gap:6px}
+.ak-ar{display:inline-block;font-size:16px;animation:akBn 2s ease-in-out infinite}
+@keyframes akBn{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+/* 音乐播放按钮 */
+.music-btn{position:fixed;top:10px;right:130px;z-index:10000;cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,255,255,0.2);overflow:hidden;transition:border-color 0.3s;background:rgba(8,8,26,0.8);display:flex;align-items:center;justify-content:center}
+.music-btn:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,255,255,0.15)}
+.music-btn img{width:100%;height:100%;object-fit:cover;opacity:0.7;transition:opacity 0.3s}
+.music-btn:hover img{opacity:1}
+.music-btn.playing{border-color:var(--cyan);animation:musicPulse 1.5s ease-in-out infinite}
+.music-btn.playing img{opacity:1}
+@keyframes musicPulse{0%,100%{box-shadow:0 0 6px rgba(0,255,255,0.2)}50%{box-shadow:0 0 18px rgba(0,255,255,0.4)}}
+@media(max-width:600px){.music-btn{top:6px;right:60px;width:30px;height:30px}}
+@media(max-width:1000px){.section{padding:56px 28px 24px}.hero-title{font-size:36px;letter-spacing:4px}.stats-g{grid-template-columns:repeat(3,1fr)}.sec-bg-num{font-size:80px;right:24px}.ak-tt{font-size:28px;letter-spacing:4px}.ak-nav{gap:24px}.ak-hero{padding:0 28px 70px}.ak-hr{display:none}.ak-side{display:none}}
+@media(max-width:600px){.section{padding:36px 14px 16px}.hero-title{font-size:28px;letter-spacing:2px}.stats-g{grid-template-columns:repeat(2,1fr)}.stats-cell{padding:10px 12px}.stats-cell .sv{font-size:40px}.sec-bg-num{font-size:56px;right:12px}.ak-tt{font-size:20px;letter-spacing:2px}.ak-nav{gap:12px}.ak-nav-en{font-size:8px}.ak-nav-cn{font-size:7px}.ak-top{padding:0 14px;height:44px}.ak-logo{font-size:13px}.ak-hr{display:none}.ak-ts{display:none}.ak-sr{display:none}.ak-side{display:none}}
+</style>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>window.SZU_CFG={count:3000,color:"rgba(200,200,210,",sizeMin:2,sizeMax:3,repelRadius:100,repelForce:0.7,returnSpeed:0.035,damping:0.88}</script>
+</head>
+<body>
+
+<!-- 背景层 -->
+<div class="bg-layer"></div>
+<div class="bg-tech" id="bgTech"><div class="tgr"></div><div class="tgr2"></div></div>
+<div class="bg-overlay"></div>
+<div class="bg-grid"></div>
+<div class="bg-radial"></div>
+<div class="bg-light-bands" id="lb"></div>
+<canvas id="pc"></canvas>
+<canvas id="pcf"></canvas>
+<div class="scanlines"></div>
+
+<!-- 固定顶部导航栏 -->
+<div class="ak-top">
+  <div class="ak-logo">校园网告警中心</div>
+  <div class="ak-nav">
+    <div class="ak-nav-it" data-ak-go="0"><span class="ak-nav-en">OVERVIEW</span><span class="ak-nav-cn">FDE</span></div>
+    <div class="ak-nav-it" data-ak-go="1"><span class="ak-nav-en">AP STATUS</span><span class="ak-nav-cn">AP MONITORING</span></div>
+    <div class="ak-nav-it" data-ak-go="2"><span class="ak-nav-en">TOPOLOGY</span><span class="ak-nav-cn">NETWORK</span></div>
+    <div class="ak-nav-it" data-ak-go="3"><span class="ak-nav-en">AI ANALYSIS</span><span class="ak-nav-cn">AI 分析</span></div>
+    <div class="ak-nav-it" data-ak-go="4"><span class="ak-nav-en">PROJECT</span><span class="ak-nav-cn">项目介绍</span></div>
+  </div>
+</div>
+
+<!-- 音乐播放按钮 -->
+<audio id="bgm" src="bgm.mp3" loop></audio>
+<div id="musicBtn" class="music-btn">
+  <img src="music-icon.webp" alt="music">
+</div>
+<script>(function(){
+  var btn=document.getElementById('musicBtn'),au=document.getElementById('bgm'),on=0;
+  btn.addEventListener('click',function(){
+    if(on){au.pause();btn.classList.remove('playing')}
+    else{au.play();btn.classList.add('playing')}
+    on=!on;
+  });
+})();</script>
+
+<!-- 滚动 -->
+<div class="scroll-wrap" id="sw">
+
+  <section class="section ak-s0" data-s="0">
+    <div class="ak-cutout-wrap">
+      <svg class="ak-cutout-svg" viewBox="0 0 600 500" preserveAspectRatio="xMinYMin meet">
+        <defs>
+          <mask id="szuMask">
+            <rect width="600" height="500" fill="white"/>
+            <text x="30" y="420" font-family="Montserrat,Helvetica Neue,Arial,sans-serif" font-size="300" font-weight="900" fill="black">SZU</text>
+          </mask>
+        </defs>
+        <rect width="600" height="500" fill="rgba(0,212,255,0.28)" mask="url(#szuMask)"/>
+      </svg>
+    </div>
+    <div class="ak-hero">
+      <div class="ak-hl">
+        <div class="ak-tt">校园网设备告警中心</div>
+        <div class="ak-ts">
+          <div class="ak-tl"></div>
+          <div class="ak-tc">
+            <span class="ak-t1">NETWORK MONITORING TERMINAL v2.0</span>
+            <span class="ak-t2">FDE 无线网络智能运维实践 · AI预警分析</span>
+          </div>
+        </div>
+        <div class="ak-hr">
+          <div class="ak-sb">
+            <div class="ak-si"><span class="ak-sl">AP 在线率</span><span class="ak-sv" id="s0Rate">--</span></div>
+            <div class="ak-si"><span class="ak-sl">活跃告警</span><span class="ak-sv" id="s0Alerts">0</span></div>
+            <div class="ak-si"><span class="ak-sl">在线 AP</span><span class="ak-sv" id="s0Online">--/--</span></div>
+            <div class="ak-si"><span class="ak-sl">总用户数</span><span class="ak-sv" id="s0Users">--</span></div>
+            <div class="ak-si"><span class="ak-sl">信道拥塞</span><span class="ak-sv" id="s0Cong">0</span></div>
+            <div class="ak-si"><span class="ak-sl">高内存</span><span class="ak-sv" id="s0Mem">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ak-side">
+      <div class="ak-clock">
+        <div class="ak-c-t" id="akClockT">--:--:--</div>
+        <div class="ak-c-d" id="akClockD">----/--/--</div>
+      </div>
+      <div class="ak-deco-line"></div>
+      <div class="ak-status-tag"><span class="ak-st-dot"></span>SYSTEM READY</div>
+      <div class="ak-status-tag" style="font-size:9px;color:var(--text3)">24/7 MONITORING</div>
+      <div class="ak-deco-ring ak-dr-spin"></div>
+    </div>
+    <div class="ak-bt">
+      <span class="ak-sr">SCROLL 查看详情 <span class="ak-ar">↓</span></span>
+    </div>
+  </section>
+
+  <section class="section" data-s="1">
+    <div class="sec-glow sg-ap"></div>
+    <div class="sec-corner sc-tl"></div><div class="sec-corner sc-tr"></div>
+    <div class="sec-corner sc-bl"></div><div class="sec-corner sc-br"></div>
+    <div class="sec-bg-num">/ 02</div>
+    <div class="sec-hdr" id="sh1">
+      <span class="sh-num">SECTOR.02</span>
+      <span class="sh-title">AP MONITORING</span>
+      <span class="sh-line"></span>
+    </div>
+    <div class="section-inner">
+      <div class="s2g">
+        <div class="hud"><div class="ht"><span><span class="htm">■</span> AP STATUS</span><span class="htb" id="s1ApC">10</span></div><div class="hb ap-l" id="s1ApL"></div></div>
+        <div class="hud"><div class="ht"><span><span class="htm">■</span> ACTIVE ALERTS</span><span class="htb" id="s1AlC">0</span></div><div class="hb al-l" id="s1AlL"><div class="nd">—— NO ACTIVE ALERTS ——</div></div></div>
+      </div>
+    </div>
+    <div class="ak-bt">
+      <span class="ak-sr">SCROLL 查看详情 <span class="ak-ar">↓</span></span>
+    </div>
+  </section>
+
+  <section class="section" data-s="2">
+    <div class="sec-glow sg-topo"></div>
+    <div class="sec-corner sc-tl"></div><div class="sec-corner sc-tr"></div>
+    <div class="sec-corner sc-bl"></div><div class="sec-corner sc-br"></div>
+    <div class="sec-bg-num">/ 03</div>
+    <div class="sec-hdr" id="sh2">
+      <span class="sh-num">SECTOR.03</span>
+      <span class="sh-title">NETWORK TOPOLOGY</span>
+      <span class="sh-line"></span>
+    </div>
+    <div class="section-inner">
+      <div class="hud" style="flex:1;display:flex;flex-direction:column">
+        <div class="ht"><span><span class="htm">■</span> NETWORK TOPOLOGY</span><span class="htb">D3 FORCE · REAL-TIME</span></div>
+        <div class="top-w" id="s3T" style="flex:1;min-height:0"></div>
+      </div>
+    </div>
+    <div class="ak-bt">
+      <span class="ak-sr">SCROLL 查看详情 <span class="ak-ar">↓</span></span>
+    </div>
+  </section>
+
+  <section class="section" data-s="3">
+    <div class="sec-glow sg-ai"></div>
+    <div class="sec-corner sc-tl"></div><div class="sec-corner sc-tr"></div>
+    <div class="sec-corner sc-bl"></div><div class="sec-corner sc-br"></div>
+    <div class="sec-bg-num">/ 04</div>
+    <div class="sec-hdr" id="sh3">
+      <span class="sh-num">SECTOR.04</span>
+      <span class="sh-title">AI ANALYSIS</span>
+      <span class="sh-line"></span>
+    </div>
+    <div class="section-inner">
+      <div class="hud" style="flex:1;display:flex;flex-direction:column">
+        <div class="ht"><span><span class="htm">■</span> AI ALERT ANALYSIS</span><span class="htb">DEEPSEEK</span></div>
+        <div class="hb ai-c" style="flex:1;display:flex;flex-direction:column">
+          <div class="ai-ctrl">
+            <select id="s4Sel"><option value="">—— SELECT AN ALERT ——</option></select>
+            <button id="s4Btn">ANALYZE</button>
+          </div>
+          <div class="ai-r" id="s4R"><div class="ph">SELECT AN ALERT THEN CLICK [ANALYZE]</div></div>
+        </div>
+      </div>
+      <div class="ftr">校园网设备告警中心 · FDE CAMPUS NETWORK · REFRESH 15S</div>
+    </div>
+  </section>
+
+
+  <section class="section" data-s="4">
+    <div class="sec-glow sg-topo"></div>
+    <div class="sec-corner sc-tl"></div><div class="sec-corner sc-tr"></div>
+    <div class="sec-corner sc-bl"></div><div class="sec-corner sc-br"></div>
+    <div class="sec-bg-num">/ 05</div>
+    <div class="sec-hdr" id="sh4">
+      <span class="sh-num">SECTOR.05</span>
+      <span class="sh-title">PROJECT OVERVIEW</span>
+      <span class="sh-line"></span>
+    </div>
+    <div class="section-inner" style="overflow:hidden;padding:0;flex-direction:row">
+      <div class="szu-left">
+        <canvas id="szuCanvas"></canvas>
+        <script>
+        (function(){
+          var cv=document.getElementById('szuCanvas');
+          var cx=cv.getContext('2d'),pts=[],mx=-9999,my=-9999,aid,w,h;
+          var CFG=window.SZU_CFG||{count:3500,color:'rgba(200,200,210,',sizeMin:3,sizeMax:5,repelRadius:100,repelForce:0.7,returnSpeed:0.035,damping:0.88};
+          function rs(){
+            var p=cv.parentElement;
+            if(!p)return;
+            w=cv.width=p.clientWidth;
+            h=cv.height=p.clientHeight;
+            if(w<10||h<10)return;
+            var off=document.createElement('canvas');
+            off.width=w;off.height=h;
+            var oc=off.getContext('2d');
+            oc.fillStyle='#fff';oc.textAlign='center';oc.textBaseline='middle';
+            oc.font='400 '+(w*0.35)+'px Montserrat,Helvetica Neue,Arial,sans-serif';
+            oc.fillText('SZU',w/2,h/2);
+            var id=oc.getImageData(0,0,w,h),d=id.data,pool=[];
+            for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[(y*w+x)*4+3]>200)pool.push({x:x,y:y});
+            var step=Math.max(1,Math.floor(pool.length/CFG.count));
+            pts=[];for(var i=0;i<pool.length&&pts.length<CFG.count;i+=step)pts.push({tx:pool[i].x,ty:pool[i].y,x:Math.random()*w,y:Math.random()*h,vx:0,vy:0,s:CFG.sizeMin+Math.random()*(CFG.sizeMax-CFG.sizeMin),o:0.7+Math.random()*0.2});
+          }
+          function anim(){
+            var pw=cv.parentElement.clientWidth,ph=cv.parentElement.clientHeight;
+            if((pw!==w||ph!==h)&&pw>10){w=cv.width=pw;h=cv.height=ph;rs()}
+            if(!pts.length||w<10){requestAnimationFrame(anim);return}
+            cx.clearRect(0,0,w,h);
+            var r2=CFG.repelRadius*CFG.repelRadius;
+            for(var i=0;i<pts.length;i++){
+              var p=pts[i],dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+              if(d2<r2&&d2>0){var dist=Math.sqrt(d2);var f=(CFG.repelRadius-dist)/CFG.repelRadius*CFG.repelForce;p.vx+=dx/dist*f;p.vy+=dy/dist*f}
+              p.vx+=(p.tx-p.x)*CFG.returnSpeed;p.vy+=(p.ty-p.y)*CFG.returnSpeed;
+              p.vx*=CFG.damping;p.vy*=CFG.damping;
+              p.x+=p.vx;p.y+=p.vy;
+              cx.fillStyle=CFG.color+p.o+')';cx.fillRect(p.x,p.y,p.s,p.s);
+            }
+            aid=requestAnimationFrame(anim);
+          }
+          cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+          cv.addEventListener('mouseleave',function(){mx=-9999;my=-9999});
+          cv.addEventListener('touchmove',function(e){e.preventDefault();var r=cv.getBoundingClientRect(),t=e.touches[0];mx=t.clientX-r.left;my=t.clientY-r.top},{passive:false});
+          cv.addEventListener('touchend',function(){mx=-9999;my=-9999});
+          window.addEventListener('resize',rs);
+          rs();anim();
+        })();
+        </script>
+      </div>
+      <div class="szu-right">
+        <div class="szu-intro">
+          <div class="szu-intro-title">校园网设备告警中心</div>
+          <div class="szu-intro-en">CAMPUS NETWORK ALERT CENTER</div>
+          <div class="szu-intro-motto">实时监控 · 智能分析 · 快速响应</div>
+          <div class="szu-intro-body">
+            本项目为 FDE 无线网络智能运维的选题实践，基于 Prometheus + Grafana + DeepSeek LLM 技术栈，构建了一套面向校园 AP 设备的实时监控与智能告警分析系统。<br><br>
+            系统模拟 10 台校园无线接入点（AP）的运行状态，覆盖教学楼、图书馆、食堂、宿舍区、行政楼、体育场、实验楼等核心区域，实现了从数据采集、指标存储、可视化展示到 AI 告警分析的全链路运维闭环。<br><br>
+            前端采用纯 HTML + CSS + JavaScript 实现，包含 AP 状态概览、实时告警面板、D3.js 力导向拓扑图、AI 分析面板、SZU 粒子汇聚五大页面，无需构建工具即可直接运行。<br><br>
+            数据模拟器使用 Python 标准库完成，支持上课/下课流量模型、随机异常注入、时间相关性等仿真行为。AI 分析集成 DeepSeek Chat 模型，针对每条告警自动生成原因分析、影响评估、修复建议和预防措施。
+          </div>
+          <div class="szu-intro-tag">FDE 无线网络智能运维实践 · 选题 5</div>
+        </div>
+      </div>
+    </div>
+    <div class="ak-bt">
+      <span class="ak-sr">SCROLL 查看详情 <span class="ak-ar">↓</span></span>
+    </div>
+  </section></div>
+
+<script>
+/* 粒子 — 白色粒子模拟背景图中的漂浮颗粒 */
+const c=document.getElementById('pc'),cx=c.getContext('2d');
+let ps=[],mx=-1000,my=-1000;
+function rs(){c.width=innerWidth;c.height=innerHeight}
+addEventListener('resize',rs);rs();
+function r(min,max){return min+Math.random()*(max-min)}
+class Pt{
+  constructor(){
+    this.x=r(0,c.width);this.y=r(0,c.height);
+    this.vx=r(-0.08,0.08);this.vy=r(-0.08,0.08);
+    this.r=r(1.2,3.6);
+    this.o=r(0.25,0.7);
+    this.wobble=Math.random()*Math.PI*2;
+    this.wobbleSpeed=r(0.005,0.015);
+    this.wobbleAmp=r(0.3,0.8);
+  }
+  update(){
+    this.wobble+=this.wobbleSpeed;
+    const wx=Math.sin(this.wobble)*this.wobbleAmp;
+    const wy=Math.cos(this.wobble*0.7)*this.wobbleAmp;
+    const dx=mx-this.x,dy=my-this.y,d=Math.sqrt(dx*dx+dy*dy);
+    let repX=0,repY=0;
+    if(d<180){const f=(180-d)/180*0.015;repX=-dx/d*f;repY=-dy/d*f}
+    this.x+=this.vx+wx*0.02+repX;
+    this.y+=this.vy+wy*0.02+repY;
+    if(this.x<-20)this.x=c.width+20;if(this.x>c.width+20)this.x=-20;
+    if(this.y<-20)this.y=c.height+20;if(this.y>c.height+20)this.y=-20;
+  }
+  draw(){cx.beginPath();cx.arc(this.x,this.y,this.r,0,Math.PI*2);cx.fillStyle=`rgba(255,255,255,${this.o})`;cx.fill()}
+}
+function iP(){ps=[];const n=c.width<600?40:100;for(let i=0;i<n;i++)ps.push(new Pt())}
+iP();
+function dC(){
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+    const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<100){const o=(1-d/100)*0.06;cx.beginPath();cx.moveTo(ps[i].x,ps[i].y);cx.lineTo(ps[j].x,ps[j].y);cx.strokeStyle=`rgba(255,255,255,${o})`;cx.lineWidth=0.5;cx.stroke()}
+  }
+}
+function an(){cx.clearRect(0,0,c.width,c.height);for(const p of ps)p.update();dC();for(const p of ps)p.draw();requestAnimationFrame(an)}
+an();
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];mx=t.clientX;my=t.clientY},{passive:true});
+
+/* PPT翻页效果 */
+const akNav=document.querySelectorAll('.ak-nav-it');
+const shs=document.querySelectorAll('.sec-hdr');
+const secs=Array.from(document.querySelectorAll('[data-s]'));
+let cur=0,lock=false;
+function goTo(idx){
+  if(lock||idx<0||idx>=secs.length||idx===cur)return;
+  lock=true;
+  const dir=idx>cur?1:-1;
+  /* ① 非参与页面隐藏 */
+  secs.forEach((s,i)=>{if(i!==cur&&i!==idx)s.classList.add('rest')});
+  secs[cur].classList.remove('rest');
+  secs[idx].classList.remove('rest');
+  /* ② 目标页：先关过渡，设置入场偏移位置，再开过渡 */
+  secs[idx].classList.add('nt');
+  secs[idx].classList.remove('out-left','out-right','in-left','in-right','in-view');
+  secs[idx].classList.add(dir>0?'in-right':'in-left','active');
+  void secs[idx].offsetHeight; /* 强制回流 */
+  secs[idx].classList.remove('nt');
+  secs[idx].classList.add('in-view');
+  /* ③ 当前页退场：触发过渡到消失 */
+  secs[cur].classList.remove('in-view','active','in-left','in-right');
+  secs[cur].classList.add(dir>0?'out-left':'out-right');
+  /* ④ 导航高亮 */
+  shs.forEach((h,i)=>h.classList.toggle('active',i===idx));
+  akNav.forEach((n,i)=>n.classList.toggle('active',i===idx));
+  cur=idx;
+  setTimeout(()=>{lock=false},650);
+  /* 翻页结束后立即刷新数据 */
+  setTimeout(()=>{ref()},700);
+}
+/* 初始状态：第0页可见 */
+secs.forEach((s,i)=>{s.classList.remove('active','in-view','out-left','out-right','in-left','in-right','rest')});
+secs[0].classList.add('active','in-view');
+secs.forEach((s,i)=>{if(i>0)s.classList.add('rest')});
+/* 鼠标滚轮 */
+document.querySelector('.scroll-wrap').addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(lock)return;
+  if(e.deltaY>0)goTo(cur+1);
+  else goTo(cur-1);
+},{passive:false});
+/* 触屏滑动 */
+let ty=0;
+document.querySelector('.scroll-wrap').addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+document.querySelector('.scroll-wrap').addEventListener('touchend',e=>{const dy=ty-e.changedTouches[0].clientY;if(Math.abs(dy)>40){if(dy>0)goTo(cur+1);else goTo(cur-1)}},{passive:true});
+/* 导航点击 */
+document.querySelectorAll('[data-ak-go]').forEach(d=>{d.addEventListener('click',()=>{goTo(parseInt(d.dataset.akGo))})});
+
+/* 数据 */
+const P='http://localhost:9090/api/v1';
+async function qp(q){try{const r=await fetch(`${P}/query?query=${encodeURIComponent(q)}`);const d=await r.json();return d.data.result||[]}catch(e){return[]}}
+async function ref(){
+  const[sr,cr,ur,mr,ar,osr]=await Promise.all([qp('ap_status'),qp('client_count'),qp('channel_utilization'),qp('ap_memory_usage_percent'),qp('ALERTS{alertstate="firing"}'),qp('ap_status == 0')]);
+  const m={};
+  for(const r of sr){const a=r.metric;m[a.ap_name]={nm:a.ap_name,ip:a.ap_ip,loc:a.location,st:parseInt(r.value[1]),cl:0,cu:0,me:0}}
+  for(const r of cr){const a=r.metric;if(m[a.ap_name])m[a.ap_name].cl=parseInt(r.value[1])}
+  for(const r of ur){const a=r.metric;if(m[a.ap_name])m[a.ap_name].cu=parseFloat(r.value[1])}
+  for(const r of mr){const a=r.metric;if(m[a.ap_name])m[a.ap_name].me=parseFloat(r.value[1])}
+  const ap=Object.values(m),at=ar;
+  /* ap_status == 0 转成告警（真实 Prometheus 数据），确保离线AP在告警列表和导航中一致显示红色 */
+  var _offline=osr||[];
+  var _existing=new Set();
+  for(var _a of at)if(_a.metric&&_a.metric.ap_name)_existing.add(_a.metric.ap_name);
+  for(var _r of _offline){
+    var _an=_r.metric.ap_name;
+    if(_an&&!_existing.has(_an)){
+      _existing.add(_an); /* 防止同AP多条零值重复添加 */
+      at.push({metric:{__name__:'ALERTS',alertname:'APOffline',alertstate:'firing',severity:'critical',scenario:'wifi',ap_name:_an,ap_ip:_r.metric.ap_ip,location:_r.metric.location,summary:'AP '+_an+' 离线'},value:_r.value,activeAt:new Date().toISOString()});
+    }
+  }
+  const t=ap.length,on=ap.filter(a=>a.st===1).length,ov=t?(on/t)*100:0;
+  document.getElementById('s0Rate').textContent=ov.toFixed(1)+'%';
+  document.getElementById('s0Alerts').textContent=at.length;
+  document.getElementById('s0Online').textContent=on+'/'+t;
+  document.getElementById('s0Users').textContent=ap.reduce((s,a)=>s+a.cl,0);
+  document.getElementById('s0Cong').textContent=ap.filter(a=>a.cu>80).length;
+  document.getElementById('s0Mem').textContent=ap.filter(a=>a.me>85).length;
+  const _ht=document.getElementById('heroTm');if(_ht)_ht.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  document.getElementById('s1ApC').textContent=t;document.getElementById('s1AlC').textContent=at.length;
+  document.getElementById('s1ApL').innerHTML=ap.sort((a,b)=>a.nm.localeCompare(b.nm)).map(a=>`<div class="ap-i ${a.st===1?'on':'off'}"><div class="ap-row"><div class="ad"></div><div class="in">${a.nm}</div><div class="im">${a.ip}</div><div class="is"><div class="isb"><div class="isl">用户</div><span class="isv ${a.cl>150?'c':''}">${a.cl}</span></div><div class="isb"><div class="isl">信道</div><span class="isv ${a.cu>80?'c':a.cu>60?'w':''}">${a.cu.toFixed(1)}</span></div><div class="isb"><div class="isl">内存</div><span class="isv ${a.me>85?'c':a.me>70?'w':''}">${a.me.toFixed(1)}</span></div></div></div><div class="ap-bars"><div class="ap-bl"><span class="ap-bt">信道</span><div class="ap-bw"><div class="ap-bf ${a.cu>80?'r':a.cu>60?'o':'g'}" style="width:${a.cu}%"></div></div></div><div class="ap-bl"><span class="ap-bt">内存</span><div class="ap-bw"><div class="ap-bf ${a.me>85?'r':a.me>70?'o':'g'}" style="width:${a.me}%"></div></div></div></div></div>`).join('');
+  const all=document.getElementById('s1AlL'),sel=document.getElementById('s4Sel');
+  if(at.length===0){all.innerHTML='<div class="nd">—— NO ACTIVE ALERTS ——</div>';sel.innerHTML='<option value="">—— NO ALERTS ——</option>'}
+  else{
+    all.innerHTML=at.map(a=>{const sv=a.metric.severity||'warning';return`<div class="al-i ${sv==='critical'?'c':'w'}"><span style="font-size:11px;flex-shrink:0">${sv==='critical'?'🚨':'⚠️'}</span><span class="st">${sv==='critical'?'CRIT':'WARN'}</span><div class="am"><span class="an">${a.metric.alertname||'UNKNOWN'}</span>${(a.metric.ap_name||a.metric.location)?`<span class="ad">${a.metric.ap_name||''}${a.metric.location?' · '+a.metric.location:''}</span>`:''}</div><span class="at">${a.activeAt?new Date(a.activeAt).toLocaleTimeString('zh-CN',{hour12:false}):'NOW'}</span></div>`}).join('');
+    sel.innerHTML='<option value="">—— SELECT ALERT ——</option>'+at.map((a,i)=>`<option value="${i}">${(a.metric.summary||a.metric.alertname||'ALERT')+' - '+(a.metric.ap_name||'')}</option>`).join('');
+    window._als=at;
+  }
+
+  /* 固定顶栏拓扑导航颜色（!important 防止 .active 类 CSS 覆盖） */
+  var _akTopo=document.querySelector('.ak-nav-it[data-ak-go="2"]');
+  if(_akTopo){
+    var _en=_akTopo.querySelector('.ak-nav-en'),_cn=_akTopo.querySelector('.ak-nav-cn');
+    var _hasC=at.some(function(a){return a.metric.severity==='critical'});
+    var _c=_hasC?'#FF4444':at.length?'#FFD700':'';
+    if(_c){if(_en)_en.style.setProperty('color',_c,'important');if(_cn)_cn.style.setProperty('color',_c,'important');}
+    else{if(_en)_en.style.removeProperty('color');if(_cn)_cn.style.removeProperty('color');}
+  }
+
+  const tw=document.getElementById('s3T');if(!tw)return;tw.innerHTML='';
+  const W=tw.clientWidth||900,H=tw.clientHeight||400,cx_=W/2,cy_=H/2;
+  const aa=new Set();for(const a of at)if(a.metric.ap_name)aa.add(a.metric.ap_name);
+  const nd=[{id:'c',ty:'core',lb:'CORE SW',x:cx_,y:cy_},{id:'d',ty:'dist',lb:'DIST SW',x:cx_+80,y:cy_},...ap.map((a,i)=>{const angle=(i/ap.length)*2*Math.PI,r=Math.min(W,H)*0.32;return{id:'a'+a.nm,ty:'ap',lb:a.nm.replace('AP-','').replace(/-/g,' '),x:cx_+r*Math.cos(angle),y:cy_+r*Math.sin(angle),st:a.st,cl:a.cl,cu:a.cu,al:aa.has(a.nm)}})];
+  const lk=[{source:'c',target:'d',lb:'10G'},...ap.map(a=>({source:'d',target:'a'+a.nm}))];
+  function co(d){if(d.ty==='core')return'#7c4dff';if(d.ty==='dist')return'#00FFFF';if(d.st===0)return'#FF0000';if(d.al)return'#ff8c00';return'#00d474'}
+  const sv=d3.select(tw).append('svg').attr('viewBox',`0 0 ${W} ${H}`);
+  sv.append('defs').append('pattern').attr('id','tp').attr('width',36).attr('height',36).attr('patternUnits','userSpaceOnUse').append('circle').attr('cx',18).attr('cy',18).attr('r',1).attr('fill','#00FFFF').attr('opacity',.04);
+  sv.append('rect').attr('width',W).attr('height',H).attr('fill','url(#tp)');
+  const la=sv.append('g').selectAll('line').data(lk).join('line').attr('class',d=>{const tid=typeof d.target==='string'?d.target:d.target.id;const t=nd.find(n=>n.id===tid);if(t&&t.st===0)return'lnk dn';if(t&&t.al)return'lnk dg';return'lnk'});
+  sv.append('g').selectAll('text').data(lk.filter(l=>l.lb)).join('text').attr('class','ll').text(d=>d.lb);
+  const ng=sv.append('g').selectAll('g').data(nd).join('g').attr('class','ng');
+  ng.filter(d=>d.ty==='ap'&&(d.st===0||d.al)).append('circle').attr('r',11).attr('fill','none').attr('stroke',d=>co(d)).attr('stroke-width',2).attr('opacity',.2).attr('class','tgl');
+  ng.append('circle').attr('class','nb').attr('r',d=>d.ty==='ap'?17:22).attr('fill',d=>d.ty==='ap'?'#050508':'#080810').attr('stroke',d=>co(d)).attr('stroke-width',1.5);
+  ng.filter(d=>d.ty!=='ap').insert('circle','text').attr('r',15).attr('fill','none').attr('stroke',d=>co(d)).attr('stroke-width',1).attr('opacity',.2);
+  ng.append('text').attr('class','ni').text(d=>{if(d.ty==='core')return'🌐';if(d.ty==='dist')return'🔀';if(d.st===0)return'🔴';if(d.al)return'🟡';return'🟢'});
+  ng.filter(d=>d.ty==='ap').append('text').attr('class','nn').attr('y',29).text(d=>d.lb);
+  ng.filter(d=>d.ty==='ap').append('text').attr('class','nm').attr('y',40).text(d=>`${d.cl}u / ${d.cu.toFixed(0)}%`);
+  ng.filter(d=>d.ty!=='ap').append('text').attr('class','nn').attr('y',37).text(d=>d.lb);
+  const sm=d3.forceSimulation(nd).force('lk',d3.forceLink(lk).id(d=>d.id).distance(d=>d.lb?160:120).strength(.2)).force('ch',d3.forceManyBody().strength(d=>d.ty==='ap'?-300:-500)).force('ct',d3.forceCenter(cx_,cy_)).force('cl',d3.forceCollide(36)).alphaDecay(0.02).alpha(0.3);
+  function up(){la.each(function(d){const s=d.source,t=d.target;d3.select(this).attr('x1',s&&s.x!=null?s.x:0).attr('y1',s&&s.y!=null?s.y:0).attr('x2',t&&t.x!=null?t.x:0).attr('y2',t&&t.y!=null?t.y:0)});ng.each(function(d){d3.select(this).attr('transform',`translate(${d.x!=null?d.x:0},${d.y!=null?d.y:0})`)});}
+  sm.on('tick',up);for(let i=0;i<20;i++)sm.tick();up();
+  ng.call(d3.drag().on('start',(e,d)=>{if(!e.active)sm.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sm.alphaTarget(0);d.fx=null;d.fy=null}));
+
+	  /* 拓扑告警节点点击 -> AI分析 */
+	  ng.on('click',function(ev,d){
+	    if(!d.al&&d.st!==0)return;
+	    const an=d.id.slice(1);
+	    const als=window._als||[];
+	    const idx2=als.findIndex(a=>a.metric.ap_name===an);
+	    if(idx2<0)return;
+	    goTo(3);
+	    setTimeout(()=>{document.getElementById('s4Sel').value=idx2;document.getElementById('s4Btn').click()},700);
+	  });
+	}
+
+document.getElementById('s4Btn').addEventListener('click',async()=>{
+  const sel=document.getElementById('s4Sel'),idx=parseInt(sel.value),btn=document.getElementById('s4Btn'),res=document.getElementById('s4R');
+  if(isNaN(idx)||!window._als||!window._als[idx]){res.innerHTML='<div class="ph">⚠️ SELECT AN ALERT FIRST</div>';return}
+  btn.disabled=true;res.innerHTML='<div class="ld">ANALYZING</div>';
+  try{
+    const r=await fetch('http://localhost:8000/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metric:window._als[idx].metric,value:window._als[idx].value?window._als[idx].value[1]:'-'})});
+    const d=await r.json();
+    if(d.status==='ok'){let h='';const ss=d.result.analysis.split(/\n(?=\d\.\s|##)/);if(ss.length>1)h=ss.map(s=>{const t=s.trim();if(!t)return'';return`<div class="rs"><div class="rt">${/^\d\.\s*/.test(t)?t.split('\n')[0]:'ANALYSIS'}</div><div>${t.replace(/^\d\.\s*[^\n]*\n?/,'').replace(/\n/g,'<br>')}</div></div>`}).join('');else h=`<div class="rs"><div class="rt">ANALYSIS</div><div>${d.result.analysis.replace(/\n/g,'<br>')}</div></div>`;h+='<div class="rs"><span class="rtg">AI</span><span class="rtg">DEEPSEEK</span><span class="rtg">REALTIME</span></div>';res.innerHTML=h}
+    else res.innerHTML=`<div class="rs"><div class="rt">⚠️ ERROR</div><div>${d.message||'UNKNOWN'}</div></div>`;
+  }catch(e){res.innerHTML=`<div class="rs"><div class="rt">⚠️ FAILED</div><div>${e.message}</div></div>`}
+  btn.disabled=false;
+});
+
+/* 封面页时钟 */
+(function(){
+  var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  function up(){
+    var d=new Date();
+    document.getElementById('akClockT').textContent=d.toTimeString().slice(0,8);
+    document.getElementById('akClockD').textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+days[d.getDay()];
+  }
+  up();setInterval(up,1000);
+})();
+
+/* 明日方舟 - 青色流动光带 */
+(function(){
+  const c=document.getElementById('lb');
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div');b.className='bnd';
+    const t=5+Math.random()*90;b.style.top=t+'%';
+    b.style.setProperty('--dur',(5+Math.random()*10)+'s');
+    b.style.setProperty('--del',(Math.random()*12)+'s');
+    b.style.height=(12+Math.random()*36)+'px';
+    b.style.opacity=0.4+Math.random()*0.6;
+    c.appendChild(b);
+  }})();
+
+/* 纯CSS科技背景 — 生成发光节点和连接线 */
+(function(){
+  const bt=document.getElementById('bgTech');
+  const ndPos=[
+    [10,15],[8,78],[75,12],[82,70],[30,50],[55,85],[88,45]
+  ];
+  for(const p of ndPos){
+    const n=document.createElement('div');n.className='tnd';
+    n.style.setProperty('--tt',p[0]+'%');
+    n.style.setProperty('--tl',p[1]+'%');
+    n.style.setProperty('--tw',(180+Math.random()*220)+'px');
+    n.style.setProperty('--td',(4+Math.random()*4)+'s');
+    n.style.setProperty('--tdl',(Math.random()*4)+'s');
+    bt.appendChild(n);
+  }
+  const lnCfg=[
+    [30,20,200,45],[70,15,180,-30],[20,65,250,30],
+    [65,70,220,-15],[45,40,180,90],[10,50,150,10],
+    [90,55,160,-20],[50,85,200,0],[35,5,120,-55],
+    [75,5,140,55]
+  ];
+  for(const l of lnCfg){
+    const ln=document.createElement('div');ln.className='tln';
+    ln.style.setProperty('--lt',l[0]+'%');
+    ln.style.setProperty('--ll',l[1]+'%');
+    ln.style.setProperty('--lw',l[2]+'px');
+    ln.style.setProperty('--lr',l[3]+'deg');
+    ln.style.setProperty('--ldl',(Math.random()*4)+'s');
+    bt.appendChild(ln);
+  }
+})();
+
+/* 明日方舟 — 青色流动粒子 */
+const cf=document.getElementById('pcf'),cxf=cf.getContext('2d');
+let ps2=[],mw2=0,mh2=0;
+function rs2(){cf.width=innerWidth;cf.height=innerHeight;mw2=cf.width;mh2=cf.height}
+window.addEventListener('resize',rs2);rs2();
+function P2F(){
+  this.reset=function(){this.y=-10-Math.random()*200;this.x=Math.random()*mw2;this.v=0.3+Math.random()*1.2;this.r=1+Math.random()*2.5;this.o=0.2+Math.random()*0.6;this.wobble=Math.random()*Math.PI*2;this.ws=0.01+Math.random()*0.03;this.wa=0.5+Math.random()*2;this.ci=Math.floor(Math.random()*4);this.life=1;this.fadeSpeed=0.001+Math.random()*0.003};
+  this.reset();
+  this.update=function(){
+    this.wobble+=this.ws;
+    this.x+=Math.sin(this.wobble)*this.wa*0.03;
+    this.y+=this.v*0.4;
+    this.o*=0.996;this.life-=this.fadeSpeed;
+    if(this.y>mh2+20||this.life<0){this.reset();this.y=-5;this.life=1;this.o=0.2+Math.random()*0.5}
+  };
+  this.draw=function(){
+    cxf.beginPath();cxf.arc(this.x,this.y,this.r,0,Math.PI*2);
+    cxf.fillStyle='rgba('+Math.floor(80+this.ci*15)+','+Math.floor(180+this.ci*15)+','+Math.floor(225+this.ci*5)+','+(this.o*this.life)+')';
+    cxf.fill();
+    cxf.beginPath();cxf.arc(this.x,this.y,this.r*2.5,0,Math.PI*2);
+    cxf.fillStyle='rgba('+Math.floor(80+this.ci*15)+','+Math.floor(180+this.ci*15)+','+Math.floor(225+this.ci*5)+','+((this.o*this.life)*0.15)+')';
+    cxf.fill();
+  };
+}
+(function(){ps2=[];const n=mw2<600?50:120;for(let i=0;i<n;i++){const p=new P2F();p.y=Math.random()*mh2;ps2.push(p)}})();
+(function aF2(){cxf.clearRect(0,0,mw2,mh2);for(const p of ps2){p.update();p.draw()}requestAnimationFrame(aF2)})();
+
+ref();setInterval(ref,10000);
+</script>
+</body>
+</html>

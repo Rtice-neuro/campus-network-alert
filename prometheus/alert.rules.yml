@@ -1,0 +1,59 @@
+groups:
+  - name: campus_ap_alerts
+    interval: 15s
+    rules:
+
+      # ── AP 离线告警 ──
+      - alert: APOffline
+        expr: ap_status == 0
+        for: 30s
+        labels:
+          severity: critical
+          scenario: wifi
+        annotations:
+          summary: "AP {{ $labels.ap_name }} 离线"
+          description: "AP {{ $labels.ap_name }} (IP: {{ $labels.ap_ip }}) 已离线超过30秒，位置: {{ $labels.location }}"
+
+      # ── 用户数异常 ──
+      - alert: ClientCountAnomaly
+        expr: client_count > 150
+        for: 30s
+        labels:
+          severity: warning
+          scenario: wifi
+        annotations:
+          summary: "AP {{ $labels.ap_name }} 用户数过高"
+          description: "AP {{ $labels.ap_name }} 当前连接用户数 {{ $value }}，超过阈值 150，位置: {{ $labels.location }}"
+
+      # ── 信道利用率过高 ──
+      - alert: ChannelHighUtilization
+        expr: channel_utilization > 80
+        for: 30s
+        labels:
+          severity: warning
+          scenario: wifi
+        annotations:
+          summary: "AP {{ $labels.ap_name }} 信道拥塞"
+          description: "AP {{ $labels.ap_name }} 信道利用率 {{ $value }}%，超过阈值 80%，位置: {{ $labels.location }}"
+
+      # ── 接收错误率 ──
+      - alert: HighRxErrors
+        expr: rate(rx_errors_total[1m]) > 5
+        for: 30s
+        labels:
+          severity: warning
+          scenario: wifi
+        annotations:
+          summary: "AP {{ $labels.ap_name }} 接收错误过高"
+          description: "AP {{ $labels.ap_name }} 最近1分钟接收错误率 {{ $value }}/s，超过阈值 5/s"
+
+      # ── 内存使用率 ──
+      - alert: HighMemoryUsage
+        expr: ap_memory_usage_percent > 85
+        for: 1m
+        labels:
+          severity: warning
+          scenario: wifi
+        annotations:
+          summary: "AP {{ $labels.ap_name }} 内存不足"
+          description: "AP {{ $labels.ap_name }} 内存使用率 {{ $value }}%，已超过 85%"
